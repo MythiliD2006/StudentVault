@@ -1,3 +1,4 @@
+
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 
 * {
@@ -125,6 +126,32 @@ header {
   margin-bottom: 28px;
 }
 
+/* MOBILE MENU */
+
+.mobile-menu {
+  display: none;
+}
+
+/* BUTTONS */
+
+.add-btn {
+  background: #345d99;
+  color: white;
+  border: none;
+  padding: 12px 18px;
+  border-radius: 7px;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 600;
+  transition: 0.2s;
+}
+
+.add-btn:hover {
+  background: #254878;
+}
+
+/* HEADER TEXT */
+
 .welcome {
   font-size: 10px;
   color: #5579b6;
@@ -144,24 +171,6 @@ header h1 {
   color: #8490a3;
   font-size: 13px;
   margin-top: 7px;
-}
-
-/* BUTTONS */
-
-.add-btn {
-  background: #345d99;
-  color: white;
-  border: none;
-  padding: 12px 18px;
-  border-radius: 7px;
-  cursor: pointer;
-  font-size: 12px;
-  font-weight: 600;
-  transition: 0.2s;
-}
-
-.add-btn:hover {
-  background: #254878;
 }
 
 /* STATISTICS */
@@ -290,78 +299,7 @@ header h1 {
   line-height: 1.6;
 }
 
-/* RESPONSIVE */
-
-.mobile-menu {
-  display: none;
-}
-
-@media (max-width: 650px) {
-  .mobile-menu {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    border: none;
-    background: transparent;
-    color: #172440;
-    cursor: pointer;
-    padding: 6px;
-  }
-}
-@media (max-width: 1100px) {
-  .main {
-    padding: 28px 24px;
-  }
-
-  .stats {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
-
-@media (max-width: 650px) {
-
-
-  .main {
-    padding: 22px 16px;
-  }
-
-  .stats {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 10px;
-  }
-
-  .stat-card {
-    padding: 15px;
-  }
-
-  header {
-    align-items: flex-start;
-  }
-
-  header h1 {
-    font-size: 22px;
-  }
-
-  .add-btn {
-    padding: 10px;
-  }
-
-  .record-header {
-    align-items: flex-start;
-  }
-
-  .search-box {
-    width: 100%;
-  }
-
-  .search-box input {
-    width: 100%;
-  }
-
-  .records {
-    padding: 16px;
-  }
-}
+/* MODALS */
 
 .modal-overlay {
   position: fixed;
@@ -407,10 +345,12 @@ header h1 {
   margin-bottom: 8px;
 }
 
-.student-modal>p {
+.student-modal > p {
   color: #8490a3;
   margin-bottom: 25px;
 }
+
+/* STUDENT FORM */
 
 .student-form {
   display: grid;
@@ -478,11 +418,7 @@ header h1 {
   color: #dc2626;
 }
 
-@media (max-width: 600px) {
-  .student-form {
-    grid-template-columns: 1fr;
-  }
-}
+/* EDIT AND DELETE BUTTONS */
 
 .edit-btn,
 .delete-btn {
@@ -511,8 +447,27 @@ header h1 {
   background: #ffe0e0;
 }
 
-/* Mobile sidebar navigation */
-@media (max-width: 768px) {
+/* RESPONSIVE - TABLETS */
+
+@media (max-width: 1100px) {
+  .main {
+    padding: 28px 24px;
+  }
+
+  .stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* RESPONSIVE - MOBILE */
+
+@media (max-width: 650px) {
+  .main {
+    padding: 22px 16px;
+  }
+
+  /* Hamburger button */
+
   .mobile-menu {
     display: inline-flex;
     align-items: center;
@@ -521,20 +476,82 @@ header h1 {
     border: none;
     cursor: pointer;
     padding: 6px;
-    color: inherit;
+    color: #172440;
+    margin-bottom: 10px;
   }
 
+  /* Sidebar closed by default */
+
   .sidebar {
+    display: flex;
     position: fixed;
     top: 0;
     left: 0;
+    width: 248px;
     height: 100vh;
-    z-index: 1000;
+    min-height: 100vh;
+    z-index: 2000;
+    overflow-y: auto;
     transform: translateX(-100%);
     transition: transform 0.3s ease;
   }
 
+  /* Sidebar opens when hamburger is clicked */
+
   .sidebar.sidebar-open {
     transform: translateX(0);
+  }
+
+  .stats {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+
+  .stat-card {
+    padding: 15px;
+  }
+
+  header {
+    align-items: flex-start;
+  }
+
+  header h1 {
+    font-size: 22px;
+  }
+
+  .add-btn {
+    padding: 10px;
+  }
+
+  .record-header {
+    align-items: flex-start;
+  }
+
+  .search-box {
+    width: 100%;
+  }
+
+  .search-box input {
+    width: 100%;
+  }
+
+  .records {
+    padding: 16px;
+  }
+
+  .student-form {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* SMALL MOBILE SCREENS */
+
+@media (max-width: 400px) {
+  .stats {
+    grid-template-columns: 1fr;
+  }
+
+  .main {
+    padding: 18px 12px;
   }
 }

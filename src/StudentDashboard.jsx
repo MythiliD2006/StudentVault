@@ -30,20 +30,20 @@ function App() {
   const [formError, setFormError] = useState("");
   const [editingStudent, setEditingStudent] = useState(null);
 
-const [formData, setFormData] = useState({
-  register_no: "",
-  full_name: "",
-  email: "",
-  phone: "",
-  date_of_birth: "",
-  gender: "",
-  department: "",
-  year: "",
-  semester: "",
-  cgpa: "",
-  city: "",
-  admission_date: ""
-});
+  const [formData, setFormData] = useState({
+    register_no: "",
+    full_name: "",
+    email: "",
+    phone: "",
+    date_of_birth: "",
+    gender: "",
+    department: "",
+    year: "",
+    semester: "",
+    cgpa: "",
+    city: "",
+    admission_date: ""
+  });
 
   // Fetch student records from Supabase
   const fetchStudents = async () => {
@@ -64,52 +64,101 @@ const [formData, setFormData] = useState({
 
     setLoading(false);
   };
+
+  // Reset form
+  const resetForm = () => {
+    setFormData({
+      register_no: "",
+      full_name: "",
+      email: "",
+      phone: "",
+      date_of_birth: "",
+      gender: "",
+      department: "",
+      year: "",
+      semester: "",
+      cgpa: "",
+      city: "",
+      admission_date: ""
+    });
+
+    setEditingStudent(null);
+    setFormError("");
+  };
+
+  // Open Add Student form
+  const openAddForm = () => {
+    resetForm();
+    setShowAddForm(true);
+    setSidebarOpen(false);
+  };
+
+  // Sidebar navigation
+  const handleNavigation = (e, section) => {
+    e.preventDefault();
+    setSidebarOpen(false);
+
+    if (section === "add-student") {
+      openAddForm();
+      return;
+    }
+
+    document.getElementById(section)?.scrollIntoView({
+      behavior: "smooth",
+      block: "start"
+    });
+  };
+
+  // Export JSON
   const handleExportJSON = () => {
-  const jsonData = JSON.stringify(students, null, 2);
+    const jsonData = JSON.stringify(students, null, 2);
 
-  const blob = new Blob([jsonData], {
-    type: "application/json",
-  });
+    const blob = new Blob([jsonData], {
+      type: "application/json"
+    });
 
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
 
-  link.href = url;
-  link.download = "student_records.json";
-  link.click();
+    link.href = url;
+    link.download = "student_records.json";
+    link.click();
 
-  URL.revokeObjectURL(url);
-};
-const handleExportCSV = () => {
-  if (students.length === 0) {
-    alert("No student records to export.");
-    return;
-  }
+    URL.revokeObjectURL(url);
+  };
 
-  const headers = Object.keys(students[0]);
+  // Export CSV
+  const handleExportCSV = () => {
+    if (students.length === 0) {
+      alert("No student records to export.");
+      return;
+    }
 
-  const csvRows = [
-    headers.join(","),
-    ...students.map((student) =>
-      headers.map((header) =>
-        `"${String(student[header] ?? "").replace(/"/g, '""')}"`
-      ).join(",")
-    )
-  ];
+    const headers = Object.keys(students[0]);
 
-  const blob = new Blob([csvRows.join("\n")], {
-    type: "text/csv;charset=utf-8;",
-  });
+    const csvRows = [
+      headers.join(","),
+      ...students.map((student) =>
+        headers.map((header) =>
+          `"${String(student[header] ?? "").replace(/"/g, '""')}"`
+        ).join(",")
+      )
+    ];
 
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
+    const blob = new Blob([csvRows.join("\n")], {
+      type: "text/csv;charset=utf-8;"
+    });
 
-  link.href = url;
-  link.download = "student_records.csv";
-  link.click();
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
 
-  URL.revokeObjectURL(url);
-};
+    link.href = url;
+    link.download = "student_records.csv";
+    link.click();
+
+    URL.revokeObjectURL(url);
+  };
+
   // Fetch records when dashboard opens
   useEffect(() => {
     fetchStudents();
@@ -127,7 +176,7 @@ const handleExportCSV = () => {
     );
   });
 
-  // Calculate statistics dynamically
+  // Dashboard statistics
   const totalStudents = students.length;
 
   const departments = new Set(
@@ -147,164 +196,154 @@ const handleExportCSV = () => {
   const academicYears = new Set(
     students.map((student) => student.year)
   ).size;
+
+  // Add student
   const handleAddStudent = async (e) => {
-  e.preventDefault();
-  setFormError("");
+    e.preventDefault();
+    setFormError("");
 
-  const cgpa = Number(formData.cgpa);
-  const year = Number(formData.year);
-  const semester = Number(formData.semester);
+    const cgpa = Number(formData.cgpa);
+    const year = Number(formData.year);
+    const semester = Number(formData.semester);
 
-  if (cgpa < 0 || cgpa > 10) {
-    setFormError("CGPA must be between 0 and 10.");
-    return;
-  }
+    if (cgpa < 0 || cgpa > 10) {
+      setFormError("CGPA must be between 0 and 10.");
+      return;
+    }
 
-  if (!Number.isInteger(year) || year < 1 || year > 4) {
-  setFormError("Year must be between 1 and 4.");
-  return;
-}
+    if (!Number.isInteger(year) || year < 1 || year > 4) {
+      setFormError("Year must be between 1 and 4.");
+      return;
+    }
 
-  if (!Number.isInteger(semester) || semester < 1) {
-    setFormError("Enter a valid semester.");
-    return;
-  }
+    if (!Number.isInteger(semester) || semester < 1) {
+      setFormError("Enter a valid semester.");
+      return;
+    }
 
-  setSaving(true);
+    setSaving(true);
 
-  const { error } = await supabase
-    .from("students")
-    .insert([{
-      ...formData,
-      year,
-      semester,
-      cgpa
-    }]);
+    const { error } = await supabase
+      .from("students")
+      .insert([{
+        ...formData,
+        year,
+        semester,
+        cgpa
+      }]);
 
-  setSaving(false);
+    setSaving(false);
 
-  if (error) {
-    setFormError(error.message);
-    return;
-  }
+    if (error) {
+      setFormError(error.message);
+      return;
+    }
 
-  setFormData({
-    register_no: "",
-    full_name: "",
-    email: "",
-    phone: "",
-    date_of_birth: "",
-    gender: "",
-    department: "",
-    year: "",
-    semester: "",
-    cgpa: "",
-    city: "",
-    admission_date: ""
-  });
+    resetForm();
+    setShowAddForm(false);
 
-  setShowAddForm(false);
+    await fetchStudents();
+  };
 
-  await fetchStudents();
-};
+  // Edit student
+  const handleEditStudent = (student) => {
+    setEditingStudent(student);
 
-const handleEditStudent = (student) => {
-  setEditingStudent(student);
+    setFormData({
+      register_no: student.register_no || "",
+      full_name: student.full_name || "",
+      email: student.email || "",
+      phone: student.phone || "",
+      date_of_birth: student.date_of_birth || "",
+      gender: student.gender || "",
+      department: student.department || "",
+      year: String(student.year ?? ""),
+      semester: String(student.semester ?? ""),
+      cgpa: String(student.cgpa ?? ""),
+      city: student.city || "",
+      admission_date: student.admission_date || ""
+    });
 
-  setFormData({
-    register_no: student.register_no || "",
-    full_name: student.full_name || "",
-    email: student.email || "",
-    phone: student.phone || "",
-    date_of_birth: student.date_of_birth || "",
-    gender: student.gender || "",
-    department: student.department || "",
-    year: String(student.year ?? ""),
-    semester: String(student.semester ?? ""),
-    cgpa: String(student.cgpa ?? ""),
-    city: student.city || "",
-    admission_date: student.admission_date || ""
-  });
+    setFormError("");
+    setShowAddForm(true);
+  };
 
-  setFormError("");
-  setShowAddForm(true);
-};
+  // Update student
+  const handleUpdateStudent = async (e) => {
+    e.preventDefault();
+    setFormError("");
 
-const handleUpdateStudent = async (e) => {
-  e.preventDefault();
-  setFormError("");
+    const cgpa = Number(formData.cgpa);
+    const year = Number(formData.year);
+    const semester = Number(formData.semester);
 
-  const cgpa = Number(formData.cgpa);
-  const year = Number(formData.year);
-  const semester = Number(formData.semester);
+    if (cgpa < 0 || cgpa > 10) {
+      setFormError("CGPA must be between 0 and 10.");
+      return;
+    }
 
-  if (cgpa < 0 || cgpa > 10) {
-    setFormError("CGPA must be between 0 and 10.");
-    return;
-  }
+    if (!Number.isInteger(year) || year < 1 || year > 4) {
+      setFormError("Year must be between 1 and 4.");
+      return;
+    }
 
-  if (!Number.isInteger(year) || year < 1 || year > 4) {
-    setFormError("Year must be between 1 and 4.");
-    return;
-  }
+    if (!Number.isInteger(semester) || semester < 1) {
+      setFormError("Enter a valid semester.");
+      return;
+    }
 
-  if (!Number.isInteger(semester) || semester < 1) {
-    setFormError("Enter a valid semester.");
-    return;
-  }
+    setSaving(true);
 
-  setSaving(true);
+    const { error } = await supabase
+      .from("students")
+      .update({
+        ...formData,
+        year,
+        semester,
+        cgpa
+      })
+      .eq("student_id", editingStudent.student_id);
 
-  const { error } = await supabase
-    .from("students")
-    .update({
-      ...formData,
-      year,
-      semester,
-      cgpa
-    })
-    .eq("student_id", editingStudent.student_id);
+    setSaving(false);
 
-  setSaving(false);
+    if (error) {
+      setFormError(error.message);
+      return;
+    }
 
-  if (error) {
-    setFormError(error.message);
-    return;
-  }
+    resetForm();
+    setShowAddForm(false);
 
-  setEditingStudent(null);
-  setShowAddForm(false);
+    await fetchStudents();
+  };
 
-  await fetchStudents();
-};
+  // Delete student
+  const handleDeleteStudent = async (student) => {
+    const confirmDelete = window.confirm(
+      `Are you sure you want to delete ${student.full_name}?`
+    );
 
-const handleDeleteStudent = async (student) => {
-  const confirmDelete = window.confirm(
-    `Are you sure you want to delete ${student.full_name}?`
-  );
+    if (!confirmDelete) return;
 
-  if (!confirmDelete) return;
+    const { error } = await supabase
+      .from("students")
+      .delete()
+      .eq("student_id", student.student_id);
 
-  const { error } = await supabase
-    .from("students")
-    .delete()
-    .eq("student_id", student.student_id);
+    if (error) {
+      alert(error.message);
+      return;
+    }
 
-  if (error) {
-    alert(error.message);
-    return;
-  }
-
-  await fetchStudents();
-};
-
-
+    await fetchStudents();
+  };
 
   return (
     <div className="app">
 
       {/* SIDEBAR */}
       <aside className={`sidebar ${sidebarOpen ? "sidebar-open" : ""}`}>
+
         <h2>
           <GraduationCap /> StudentVault
         </h2>
@@ -312,15 +351,25 @@ const handleDeleteStudent = async (student) => {
         <p className="menu-title">MENU</p>
 
         <nav>
-          <a className="active">
+          <a
+            href="#dashboard"
+            className="active"
+            onClick={(e) => handleNavigation(e, "dashboard")}
+          >
             <LayoutDashboard /> Dashboard
           </a>
 
-          <a>
+          <a
+            href="#student-records"
+            onClick={(e) => handleNavigation(e, "student-records")}
+          >
             <Users /> Students
           </a>
 
-          <a>
+          <a
+            href="#add-student"
+            onClick={(e) => handleNavigation(e, "add-student")}
+          >
             <UserPlus /> Add Student
           </a>
         </nav>
@@ -329,24 +378,26 @@ const handleDeleteStudent = async (student) => {
 
         <nav>
           <a
-  href="#"
-  onClick={(e) => {
-    e.preventDefault();
-    handleExportJSON();
-  }}
->
-  <FileJson /> Export JSON
-</a>
+            href="#"
+            onClick={(e) => {
+              e.preventDefault();
+              handleExportJSON();
+              setSidebarOpen(false);
+            }}
+          >
+            <FileJson /> Export JSON
+          </a>
 
           <a
-  href="#"
-  onClick={(e) => {
-    e.preventDefault();
-    handleExportCSV();
-  }}
->
-  <FileSpreadsheet /> Export CSV
-</a>
+            href="#"
+            onClick={(e) => {
+              e.preventDefault();
+              handleExportCSV();
+              setSidebarOpen(false);
+            }}
+          >
+            <FileSpreadsheet /> Export CSV
+          </a>
         </nav>
 
         <div className="sidebar-bottom">
@@ -356,36 +407,39 @@ const handleDeleteStudent = async (student) => {
             <p>Student Management</p>
           </div>
         </div>
+
       </aside>
 
       {/* MAIN CONTENT */}
-      <main className="main">
+      <main className="main" id="dashboard">
 
         <header>
           <div>
             <button
-  className="mobile-menu"
-  onClick={() => setSidebarOpen(!sidebarOpen)}
-  aria-label="Toggle sidebar"
->
-  <Menu size={24} />
-</button>
+              className="mobile-menu"
+              onClick={() => setSidebarOpen(!sidebarOpen)}
+              aria-label="Toggle sidebar"
+              aria-expanded={sidebarOpen}
+              type="button"
+            >
+              <Menu size={24} />
+            </button>
+
             <p className="welcome">WELCOME BACK</p>
             <h1>Dashboard</h1>
+
             <p className="subtitle">
               Manage your student records in one place.
             </p>
           </div>
+
           <button
-  className="add-btn"
-  onClick={() => {
-    setEditingStudent(null);
-    setFormError("");
-    setShowAddForm(true);
-  }}
->
-  + Add Student
-</button>
+            className="add-btn"
+            onClick={openAddForm}
+            type="button"
+          >
+            + Add Student
+          </button>
         </header>
 
         {/* STATISTICS */}
@@ -422,7 +476,7 @@ const handleDeleteStudent = async (student) => {
         </section>
 
         {/* STUDENT RECORDS */}
-        <section className="records">
+        <section className="records" id="student-records">
 
           <div className="record-header">
 
@@ -455,6 +509,7 @@ const handleDeleteStudent = async (student) => {
               onClick={fetchStudents}
               className="add-btn"
               disabled={loading}
+              type="button"
             >
               <RefreshCw
                 size={14}
@@ -480,9 +535,11 @@ const handleDeleteStudent = async (student) => {
             <div className="empty-state">
               <h3>Unable to load student records</h3>
               <p>{error}</p>
+
               <button
                 className="add-btn"
                 onClick={fetchStudents}
+                type="button"
               >
                 Try Again
               </button>
@@ -523,6 +580,7 @@ const handleDeleteStudent = async (student) => {
                 <tbody>
                   {filteredStudents.map((student) => (
                     <tr key={student.student_id}>
+
                       <td style={cellStyle}>
                         {student.register_no}
                       </td>
@@ -548,29 +606,35 @@ const handleDeleteStudent = async (student) => {
                       </td>
 
                       <td style={cellStyle}>
-                        <strong>{Number(student.cgpa).toFixed(2)}</strong>
+                        <strong>
+                          {Number(student.cgpa).toFixed(2)}
+                        </strong>
                       </td>
 
                       <td style={cellStyle}>
                         {student.city}
                       </td>
-                      <td style={cellStyle}>
-  <button
-    className="edit-btn"
-    onClick={() => handleEditStudent(student)}
-    title="Edit Student"
-  >
-    <Pencil size={15} /> Edit
-  </button>
 
-  <button
-    className="delete-btn"
-    onClick={() => handleDeleteStudent(student)}
-    title="Delete Student"
-  >
-    <Trash2 size={15} /> Delete
-  </button>
-</td>
+                      <td style={cellStyle}>
+                        <button
+                          className="edit-btn"
+                          onClick={() => handleEditStudent(student)}
+                          title="Edit Student"
+                          type="button"
+                        >
+                          <Pencil size={15} /> Edit
+                        </button>
+
+                        <button
+                          className="delete-btn"
+                          onClick={() => handleDeleteStudent(student)}
+                          title="Delete Student"
+                          type="button"
+                        >
+                          <Trash2 size={15} /> Delete
+                        </button>
+                      </td>
+
                     </tr>
                   ))}
                 </tbody>
@@ -581,6 +645,7 @@ const handleDeleteStudent = async (student) => {
                 <div className="empty-state">
                   <Users size={32} />
                   <h3>No students found</h3>
+
                   <p>
                     {students.length === 0
                       ? "Your database currently has no student records."
@@ -593,74 +658,110 @@ const handleDeleteStudent = async (student) => {
           )}
 
         </section>
+
+        {/* ADD / EDIT STUDENT MODAL */}
         {showAddForm && (
-  <div className="modal-overlay">
-    <div className="modal-content">
+          <div className="modal-overlay">
+            <div className="modal-content">
 
-      <h2>{editingStudent ? "Edit Student" : "Add New Student"}</h2>
-      <p>Enter the student's information.</p>
+              <h2>
+                {editingStudent ? "Edit Student" : "Add New Student"}
+              </h2>
 
-      <form
-  onSubmit={editingStudent ? handleUpdateStudent : handleAddStudent}
-  className="student-form">
+              <p>Enter the student's information.</p>
 
-        {Object.keys(formData).map((field) => (
-          <div className="form-group" key={field}>
-            <label>{field.replaceAll("_", " ").toUpperCase()}</label>
-
-            {field === "gender" ? (
-              <select
-                value={formData[field]}
-                onChange={(e) =>
-                  setFormData({...formData, [field]: e.target.value})
+              <form
+                onSubmit={
+                  editingStudent
+                    ? handleUpdateStudent
+                    : handleAddStudent
                 }
-                required
+                className="student-form"
               >
-                <option value="">Select Gender</option>
-                <option value="Male">Male</option>
-                <option value="Female">Female</option>
-                <option value="Other">Other</option>
-              </select>
-            ) : (
-              <input
-                type={
-                  field === "email" ? "email" :
-                  field === "date_of_birth" || field === "admission_date" ? "date" :
-                  field === "cgpa" || field === "year" || field === "semester" ? "number" :
-                  "text"
-                }
-                placeholder={`Enter ${field.replaceAll("_", " ")}`}
-                value={formData[field]}
-                onChange={(e) =>
-                  setFormData({...formData, [field]: e.target.value})
-                }
-                required
-              />
-            )}
+
+                {Object.keys(formData).map((field) => (
+                  <div className="form-group" key={field}>
+
+                    <label>
+                      {field.replaceAll("_", " ").toUpperCase()}
+                    </label>
+
+                    {field === "gender" ? (
+                      <select
+                        value={formData[field]}
+                        onChange={(e) =>
+                          setFormData({
+                            ...formData,
+                            [field]: e.target.value
+                          })
+                        }
+                        required
+                      >
+                        <option value="">Select Gender</option>
+                        <option value="Male">Male</option>
+                        <option value="Female">Female</option>
+                        <option value="Other">Other</option>
+                      </select>
+                    ) : (
+                      <input
+                        type={
+                          field === "email"
+                            ? "email"
+                            : field === "date_of_birth" ||
+                              field === "admission_date"
+                            ? "date"
+                            : field === "cgpa" ||
+                              field === "year" ||
+                              field === "semester"
+                            ? "number"
+                            : "text"
+                        }
+                        placeholder={`Enter ${field.replaceAll("_", " ")}`}
+                        value={formData[field]}
+                        onChange={(e) =>
+                          setFormData({
+                            ...formData,
+                            [field]: e.target.value
+                          })
+                        }
+                        required
+                      />
+                    )}
+
+                  </div>
+                ))}
+
+                {formError && (
+                  <p className="form-error">{formError}</p>
+                )}
+
+                <div className="form-actions">
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowAddForm(false);
+                      resetForm();
+                    }}
+                  >
+                    Cancel
+                  </button>
+
+                  <button type="submit" disabled={saving}>
+                    {saving
+                      ? "Saving..."
+                      : editingStudent
+                      ? "Update Student"
+                      : "Add Student"}
+                  </button>
+
+                </div>
+
+              </form>
+
+            </div>
           </div>
-        ))}
-
-        {formError && <p className="form-error">{formError}</p>}
-
-        <div className="form-actions">
-          <button type="button"
-            onClick={() => setShowAddForm(false)}>
-            Cancel
-          </button>
-
-          <button type="submit" disabled={saving}>
-            {saving
-  ? "Saving..."
-  : editingStudent
-    ? "Update Student"
-    : "Add Student"}
-          </button>
-        </div>
-
-      </form>
-    </div>
-  </div>
-)}
+        )}
 
       </main>
     </div>
@@ -674,5 +775,4 @@ const cellStyle = {
 };
 
 export default App;
-
 
