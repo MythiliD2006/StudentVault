@@ -555,3 +555,29 @@ header h1 {
     padding: 18px 12px;
   }
 }
+
+/* Fix Add Student form scrolling on mobile */
+@media (max-width: 650px) {
+  .modal-overlay {
+    align-items: flex-start;
+    justify-content: center;
+    overflow-y: auto;
+    height: 100dvh;
+    padding: 16px 8px calc(24px + env(safe-area-inset-bottom));
+    box-sizing: border-box;
+  }
+
+  .modal-content {
+    width: 100%;
+    max-height: none;
+    height: auto;
+    overflow: visible;
+    margin: auto;
+    box-sizing: border-box;
+  }
+
+  .form-actions {
+    padding-bottom: 12px;
+  }
+}
+
