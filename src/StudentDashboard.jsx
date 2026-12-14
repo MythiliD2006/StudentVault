@@ -13,7 +13,8 @@ import {
   Menu,
   RefreshCw,
   Pencil,
-  Trash2
+  Trash2,
+  LogOut
 } from "lucide-react";
 
 import { supabase } from "./supabase";
@@ -29,6 +30,7 @@ function App() {
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState("");
   const [editingStudent, setEditingStudent] = useState(null);
+  const [loggingOut, setLoggingOut] = useState(false);
 
   const [formData, setFormData] = useState({
     register_no: "",
@@ -63,6 +65,20 @@ function App() {
     }
 
     setLoading(false);
+  };
+
+  // Logout
+  const handleLogout = async () => {
+    if (loggingOut) return;
+
+    setLoggingOut(true);
+
+    const { error } = await supabase.auth.signOut();
+
+    if (error) {
+      alert("Unable to logout: " + error.message);
+      setLoggingOut(false);
+    }
   };
 
   // Reset form
@@ -408,6 +424,17 @@ function App() {
           </div>
         </div>
 
+        {/* LOGOUT BUTTON */}
+        <button
+          className="logout-btn"
+          onClick={handleLogout}
+          disabled={loggingOut}
+          type="button"
+        >
+          <LogOut size={18} />
+          <span>{loggingOut ? "Logging out..." : "Logout"}</span>
+        </button>
+
       </aside>
 
       {/* MAIN CONTENT */}
@@ -479,12 +506,9 @@ function App() {
         <section className="records" id="student-records">
 
           <div className="record-header">
-
             <div>
               <h2>Student Records</h2>
-              <p>
-                View and manage student information.
-              </p>
+              <p>View and manage student information.</p>
             </div>
 
             <div className="search-box">
@@ -496,7 +520,6 @@ function App() {
                 onChange={(e) => setSearch(e.target.value)}
               />
             </div>
-
           </div>
 
           {/* REFRESH BUTTON */}
@@ -775,4 +798,3 @@ const cellStyle = {
 };
 
 export default App;
-
