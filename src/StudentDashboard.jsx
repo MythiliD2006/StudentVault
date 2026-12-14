@@ -21,6 +21,7 @@ import "./App.css";
 
 function App() {
   const [students, setStudents] = useState([]);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -303,7 +304,7 @@ const handleDeleteStudent = async (student) => {
     <div className="app">
 
       {/* SIDEBAR */}
-      <aside className="sidebar">
+      <aside className={`sidebar ${sidebarOpen ? "sidebar-open" : ""}`}>
         <h2>
           <GraduationCap /> StudentVault
         </h2>
@@ -362,7 +363,13 @@ const handleDeleteStudent = async (student) => {
 
         <header>
           <div>
-            <Menu className="mobile-menu" />
+            <button
+  className="mobile-menu"
+  onClick={() => setSidebarOpen(!sidebarOpen)}
+  aria-label="Toggle sidebar"
+>
+  <Menu size={24} />
+</button>
             <p className="welcome">WELCOME BACK</p>
             <h1>Dashboard</h1>
             <p className="subtitle">
